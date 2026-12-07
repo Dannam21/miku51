@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from './layout/AdminLayout'
 import { inventoryLinks, primaryLinks } from './layout/navigation'
+import CostsPage from './pages/costs/CostsPage'
 
 function App() {
   return (
@@ -11,7 +12,7 @@ function App() {
             path === '/' ? (
               <Route key={path} index element={<h1>{label}</h1>} />
             ) : (
-              <Route key={path} path={path} element={<h1>{label}</h1>} />
+              <Route key={path} path={path} element={path === '/costos' ? <CostsPage /> : <h1>{label}</h1>} />
             ),
           )}
           <Route path="/inventario" element={<h1>Inventario</h1>} />
