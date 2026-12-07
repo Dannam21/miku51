@@ -1,26 +1,18 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { AdminLayout } from './layout/AdminLayout'
-import { inventoryLinks, primaryLinks } from './layout/navigation'
+import { RouteLoading } from './routes/RouteLoading'
+import { routePatterns } from './routes/paths'
+
+const AdminRoutes = lazy(() => import('./routes/AdminRoutes'))
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AdminLayout />}>
-          {primaryLinks.map(({ path, label }) =>
-            path === '/' ? (
-              <Route key={path} index element={<h1>{label}</h1>} />
-            ) : (
-              <Route key={path} path={path} element={<h1>{label}</h1>} />
-            ),
-          )}
-          <Route path="/inventario" element={<h1>Inventario</h1>} />
-          {inventoryLinks.map(({ path, label }) => (
-            <Route key={path} path={path} element={<h1>{label}</h1>} />
-          ))}
-          <Route path="*" element={<h1>Página no encontrada</h1>} />
-        </Route>
-      </Routes>
+      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-[#fbf3e8]"><RouteLoading /></div>}>
+        <Routes>
+          <Route path={routePatterns.catchAll} element={<AdminRoutes />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

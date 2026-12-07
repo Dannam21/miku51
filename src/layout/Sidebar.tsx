@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
 import { NavLink, useLocation, useMatch } from 'react-router-dom'
+import { paths, routePatterns } from '../routes/paths'
 import { Icon } from './Icon'
-import { inventoryLinks, primaryLinks } from './navigation'
+import { inventoryLinks, inventorySection, primaryLinks } from './navigation'
 
 interface SidebarProps {
   onNavigate?: () => void
@@ -11,7 +12,7 @@ interface SidebarProps {
 export function Sidebar({ onClose, onNavigate }: SidebarProps) {
   const inventoryId = useId()
   const location = useLocation()
-  const isInventoryActive = Boolean(useMatch('/inventario/*'))
+  const isInventoryActive = Boolean(useMatch(routePatterns.inventory))
   const [inventoryOverride, setInventoryOverride] = useState<{
     locationKey: string
     expanded: boolean
@@ -22,7 +23,7 @@ export function Sidebar({ onClose, onNavigate }: SidebarProps) {
 
   const links = primaryLinks.map(({ path, label, icon }) => (
     <li key={path}>
-      <NavLink className="sidebar-link" to={path} end={path === '/'} onClick={onNavigate}>
+      <NavLink className="sidebar-link" to={path} end={path === paths.home} onClick={onNavigate}>
         <Icon name={icon} />
         {label}
       </NavLink>
@@ -64,7 +65,7 @@ export function Sidebar({ onClose, onNavigate }: SidebarProps) {
               })}
             >
               <Icon name="inventory" />
-              <span>Inventario</span>
+              <span>{inventorySection.label}</span>
               <Icon name="chevron" />
             </button>
             <div
