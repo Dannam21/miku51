@@ -1,0 +1,317 @@
+.sales-page {
+  --sales-paper: #fffcf7;
+  --sales-line: #e9dbcb;
+  --sales-muted: #6f5549;
+  --sales-olive: #506443;
+  --sales-payment-0: #87976f;
+  --sales-payment-1: #812331;
+  --sales-payment-2: #d9a34c;
+  container-type: inline-size;
+  max-width: 94rem;
+  margin-inline: auto;
+}
+
+.sales-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.sales-page-heading h1 {
+  letter-spacing: -.045em;
+}
+
+.sales-page-heading p {
+  margin-top: .35rem;
+  color: var(--sales-muted);
+}
+
+.sales-filter {
+  display: grid;
+  justify-items: end;
+  min-width: 0;
+}
+
+.sales-periods {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: .2rem;
+  padding: .24rem;
+  border: 1px solid var(--sales-line);
+  border-radius: .75rem;
+  background: var(--sales-paper);
+}
+
+.sales-periods button,
+.sales-apply,
+.sales-pagination button {
+  min-height: 2.5rem;
+  padding: .45rem .72rem;
+  border-radius: .5rem;
+  font-size: .84rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sales-periods button:hover,
+.sales-pagination button:not(:disabled):hover {
+  background: var(--cream);
+}
+
+.sales-periods button[aria-pressed='true'],
+.sales-apply {
+  background: var(--burgundy);
+  color: white;
+}
+
+.sales-apply:hover {
+  background: var(--burgundy-deep);
+}
+
+.sales-custom-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .6rem;
+  max-width: 100%;
+  margin-top: .65rem;
+}
+
+.sales-custom-range label {
+  display: grid;
+  gap: .25rem;
+  flex: 1 1 7.5rem;
+  min-width: 0;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.sales-custom-range input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.5rem;
+  border: 1px solid var(--sales-line);
+  border-radius: .5rem;
+  background: var(--sales-paper);
+  padding: .35rem .5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-custom-range [aria-invalid='true'] {
+  border-color: var(--red);
+}
+
+.sales-custom-range [role='alert'] {
+  flex-basis: 100%;
+  color: var(--burgundy);
+  font-size: .82rem;
+}
+
+.sales-active-range {
+  margin-block: .8rem .95rem;
+  color: var(--sales-muted);
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+.sales-kpis,
+.sales-insights,
+.sales-records {
+  display: grid;
+  gap: clamp(.8rem, 1.6vw, 1.25rem);
+  margin-block-end: clamp(.8rem, 1.6vw, 1.25rem);
+}
+
+.sales-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sales-insights { grid-template-columns: minmax(0, 2.05fr) minmax(15.5rem, 1fr); }
+.sales-records { grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.25fr); }
+
+.sales-card {
+  min-width: 0;
+  padding: clamp(.85rem, 1.5vw, 1.3rem);
+  border: 1px solid var(--sales-line);
+  border-radius: 1rem;
+  background: var(--sales-paper);
+  box-shadow: 0 3px 12px #5d291408;
+}
+
+.sales-card h2 {
+  color: var(--burgundy-deep);
+  font-size: 1.04rem;
+  font-weight: 720;
+}
+
+.sales-kpi-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+}
+
+.sales-kpi-heading h2 { font-size: .92rem; }
+
+.sales-kpi-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: .6rem;
+  background: #f7e9de;
+  color: var(--burgundy);
+}
+
+.sales-kpi-icon svg { width: 1.15rem; height: 1.15rem; }
+
+.sales-kpi-value {
+  display: block;
+  margin-block: .25rem .4rem;
+  font-size: clamp(1.5rem, 2.35vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.sales-kpi-value,
+.sales-payment-list,
+.sales-orders,
+.sales-dish-list {
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-comparison,
+.sales-card-heading p,
+.sales-pagination,
+.sales-dish-list small {
+  color: var(--sales-muted);
+  font-size: .8rem;
+}
+
+.sales-comparison span {
+  display: inline-block;
+  margin-inline-end: .2rem;
+  padding: .12rem .38rem;
+  border-radius: .35rem;
+  background: #f2ebe1;
+  font-weight: 700;
+}
+
+.sales-comparison [data-direction='1'] { background: #eaf0e2; color: var(--sales-olive); }
+.sales-comparison [data-direction='-1'] { background: #f8e5e3; color: var(--burgundy); }
+.sales-card-heading p { margin-top: .15rem; }
+
+.sales-chart-scroll,
+.sales-table-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.sales-chart-scroll { margin-top: 1rem; }
+.sales-chart-scroll svg { min-width: 28rem; width: 100%; }
+.sales-chart-scroll text { fill: var(--sales-muted); font-size: 11px; }
+.sales-gridline { stroke: var(--sales-line); }
+.sales-chart-bar { fill: #9c3c42; }
+.sales-chart-bar:hover { fill: var(--burgundy); }
+
+.sales-chart-details {
+  margin-top: .45rem;
+  color: var(--sales-muted);
+  font-size: .8rem;
+}
+
+.sales-chart-details summary { width: fit-content; cursor: pointer; text-decoration: underline; }
+.sales-chart-details ul { max-height: 10rem; overflow: auto; margin-top: .5rem; padding-inline: .5rem; }
+.sales-chart-details li { display: flex; justify-content: space-between; padding: .25rem 0; }
+
+.sales-donut {
+  display: grid;
+  place-items: center;
+  width: min(10.6rem, 100%);
+  aspect-ratio: 1;
+  margin: .95rem auto;
+  border-radius: 50%;
+}
+
+.sales-donut > div {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sales-paper);
+}
+
+.sales-donut span { color: var(--sales-muted); font-size: .72rem; }
+.sales-donut strong { color: var(--burgundy-deep); font-size: .95rem; }
+
+.sales-payment-list li {
+  display: grid;
+  grid-template-columns: .5rem minmax(0, 1fr) max-content minmax(2.6rem, auto);
+  align-items: center;
+  gap: .45rem;
+  padding-block: .46rem;
+  border-top: 1px solid var(--sales-line);
+  font-size: .79rem;
+}
+
+.sales-payment-list i { width: .5rem; height: .5rem; border-radius: 50%; }
+.sales-payment-list small { color: var(--sales-muted); text-align: end; }
+
+.sales-dish-list { display: grid; gap: .9rem; margin-top: 1rem; }
+.sales-dish-list li > div:first-child { display: flex; justify-content: space-between; gap: .5rem; font-size: .86rem; }
+.sales-dish-list li > div:first-child strong:last-child { white-space: nowrap; }
+.sales-dish-track { height: .35rem; margin-block: .32rem .15rem; border-radius: 1rem; background: #f1e5d6; }
+.sales-dish-track span { display: block; height: 100%; border-radius: inherit; background: var(--sales-payment-0); }
+
+.sales-table-scroll { margin-top: .75rem; }
+.sales-table-scroll table { width: 100%; min-width: 34rem; text-align: start; font-size: .8rem; }
+.sales-table-scroll th { background: #f6ede1; color: var(--burgundy-deep); font-weight: 700; text-align: start; }
+.sales-table-scroll th,
+.sales-table-scroll td { padding: .65rem .55rem; border-bottom: 1px solid var(--sales-line); }
+.sales-table-scroll td:nth-child(4) { white-space: nowrap; }
+.sales-table-scroll td:first-child { min-width: 6.7rem; }
+
+.sales-payment-tag {
+  display: inline-block;
+  padding: .22rem .43rem;
+  border-radius: .38rem;
+  background: #f5e9d4;
+  color: #654211;
+  font-size: .75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.sales-payment-tag[data-method='Efectivo'] { color: var(--sales-olive); background: #eaf0e2; }
+.sales-payment-tag[data-method='Tarjeta'] { color: var(--burgundy); background: #f8e5e3; }
+
+.sales-pagination,
+.sales-pagination nav {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.sales-pagination { justify-content: space-between; flex-wrap: wrap; margin-top: .6rem; }
+.sales-pagination button { border: 1px solid var(--sales-line); }
+.sales-pagination button:disabled { opacity: .45; cursor: default; }
+.sales-empty,
+.sales-empty-notice { padding: 1rem; border-radius: .7rem; background: #f5eadb; color: var(--sales-muted); }
+.sales-empty { margin-top: .75rem; font-size: .85rem; }
+.sales-empty-notice { margin-bottom: 1rem; }
+
+@container (width < 49rem) {
+  .sales-records { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (width < 43rem) {
+  .sales-insights { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (width < 32rem) {
+  .sales-filter { width: 100%; justify-items: stretch; }
+  .sales-periods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sales-kpis { grid-template-columns: minmax(0, 1fr); }
+}
