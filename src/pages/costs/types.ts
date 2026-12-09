@@ -1,4 +1,6 @@
-export type Unit = 'g' | 'kg' | 'ml' | 'L' | 'ud.'
+import type { Unit } from '../../utils/restaurantCosts'
+
+export type { Unit }
 export type DayRange = { start: number; end: number }
 export type Period = '7' | '30' | '3m' | '6m' | 'custom'
 

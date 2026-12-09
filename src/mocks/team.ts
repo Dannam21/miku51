@@ -1,9 +1,9 @@
-import { currentAdminId } from '../pages/team/currentAdminAdapter'
+import { demoAdminId } from './auth'
 import type { Member } from '../pages/team/types'
 
 // Fictional contacts use example.test and the reserved 555-01xx phone range.
 export const teamSeed: readonly Member[] = [
-  { id: currentAdminId, name: 'Lucía Valverde', email: 'lucia@example.test', phone: '+1 202 555 0101', role: 'Admin', status: 'Active', startDate: '2025-01-06' },
+  { id: demoAdminId, name: 'Lucía Valverde', email: 'lucia@example.test', phone: '+1 202 555 0101', role: 'Admin', status: 'Active', startDate: '2025-01-06' },
   { id: 'staff-002', name: 'Mateo Quispe', email: 'mateo@example.test', phone: '+1 202 555 0102', role: 'Kitchen', status: 'Active', startDate: '2025-02-03' },
   { id: 'staff-003', name: 'Camila Ríos', email: 'camila@example.test', phone: '+1 202 555 0103', role: 'Waiter', status: 'Active', startDate: '2025-03-12' },
   { id: 'staff-004', name: 'Diego Salazar', email: 'diego@example.test', phone: '+1 202 555 0104', role: 'Waiter', status: 'Active', startDate: '2025-04-21' },

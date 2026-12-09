@@ -1,12 +1,13 @@
+import { hasPermission, type PermissionAction } from '../config/permissions'
+import { demoRestaurant } from '../mocks/auth'
 import { teamSeed } from '../mocks/team'
-import { currentAdminId } from '../pages/team/currentAdminAdapter'
 import { roleLabels, statusLabels, type Member, type MemberInput, type Status } from '../pages/team/types'
+import type { User } from '../types/auth'
 
 // Browser-only simulation. Store fictional staff profiles, never credentials.
 // Memory fallback keeps the current tab usable if localStorage is unavailable.
-const key = 'miku51.team.v1'
-let memory: Member[] = []
-let memoryOnly = false
+const baseKey = 'miku51.team.v1'
+const stores = new Map<string, { members: Member[]; memoryOnly: boolean }>()
 const lima = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' })
 
 export class TeamError extends Error {
@@ -43,56 +44,89 @@ function validateStore(raw: string): Member[] {
     emails.add(profile.email)
     return { ...profile, id: row.id, startDate: row.startDate, status: row.status }
   })
-  if (!members.some(m => m.id === currentAdminId && m.role === 'Admin' && m.status === 'Active')) throw new Error()
   return members
 }
-function save(rows: Member[]) {
-  memory = rows
-  if (!memoryOnly) {
-    try { localStorage.setItem(key, JSON.stringify(rows)) } catch { memoryOnly = true }
-  }
-}
-function list(): Member[] {
-  if (!memoryOnly) {
-    let stored: string | null = null
-    try { stored = localStorage.getItem(key) } catch { memoryOnly = true }
-    if (stored !== null) {
-      try { memory = validateStore(stored) }
-      catch { save(teamSeed.map(m => ({ ...m }))) }
-    } else if (!memoryOnly || !memory.length) {
-      save(teamSeed.map(m => ({ ...m })))
-    }
-  }
-  return memory.map(m => ({ ...m }))
-}
-function profileFor(rows: Member[], input: MemberInput, id?: string) {
+function profileFor(rows: Member[], input: MemberInput, currentAdminId: string, id?: string) {
   const profile = normalize(input)
   if (rows.some(m => m.email === profile.email && m.id !== id)) throw new TeamError('Este correo ya pertenece a otro miembro.', 'email')
   if (id === currentAdminId && profile.role !== 'Admin') throw new TeamError('Debes conservar tu rol de administrador.', 'role')
   return profile
 }
-function replace(id: string, edit: (member: Member, rows: Member[]) => Member) {
-  const rows = list()
-  const index = rows.findIndex(m => m.id === id)
-  if (index < 0) throw new TeamError('El miembro ya no está en el equipo.')
-  rows[index] = edit(rows[index], rows)
-  save(rows)
-}
-export const teamService = {
-  list,
-  get memoryOnly() { return memoryOnly },
-  create(input: MemberInput) {
+export function createTeamService(actor: User) {
+  const demo = actor.restaurantId === demoRestaurant.id
+  const key = demo ? baseKey : `${baseKey}:${actor.restaurantId}`
+  const store = stores.get(key) ?? { members: [], memoryOnly: false }
+  stores.set(key, store)
+  const self: Member = {
+    id: actor.id, name: actor.name, email: actor.email, phone: actor.phone ?? '',
+    role: actor.role, status: actor.status, startDate: lima.format(new Date()),
+  }
+
+  function withActor(rows: Member[]) {
+    const byId = rows.findIndex(member => member.id === actor.id)
+    const index = byId >= 0 ? byId : rows.findIndex(member => member.email === actor.email)
+    if (index < 0) return [self, ...rows]
+    return rows.map((member, position) => position === index
+      ? { ...member, id: actor.id, role: actor.role, status: actor.status }
+      : member)
+  }
+
+  function save(rows: Member[]) {
+    store.members = rows
+    if (store.memoryOnly) return
+    try { localStorage.setItem(key, JSON.stringify(rows)) } catch { store.memoryOnly = true }
+  }
+
+  function list(): Member[] {
+    let stored: string | null = null
+    if (!store.memoryOnly) {
+      try { stored = localStorage.getItem(key) } catch { store.memoryOnly = true }
+    }
+    if (stored !== null) {
+      try { store.members = validateStore(stored) }
+      catch { store.members = withActor(demo ? [...teamSeed] : []) }
+    } else if (!store.members.length) {
+      save(withActor(demo ? [...teamSeed] : []))
+    }
+    return withActor(store.members).map(member => ({ ...member }))
+  }
+
+  function requirePermission(action: PermissionAction) {
+    if (actor.status !== 'Active' || !hasPermission(actor.role, 'team', action)) {
+      throw new TeamError('No tienes permiso para modificar este equipo.')
+    }
+  }
+
+  function replace(id: string, edit: (member: Member, rows: Member[]) => Member) {
     const rows = list()
-    const member: Member = { ...profileFor(rows, input), id: crypto.randomUUID(), startDate: lima.format(new Date()), status: 'Active' }
-    save([member, ...rows])
-    return { ...member }
-  },
-  update(id: string, input: Partial<MemberInput>) {
-    replace(id, (member, rows) => ({ ...member, ...profileFor(rows, { ...member, ...input }, id) }))
-  },
-  changeStatus(id: string, status: Status) {
-    if (!Object.hasOwn(statusLabels, status)) throw new TeamError('Estado desconocido.')
-    if (id === currentAdminId && status !== 'Active') throw new TeamError('No puedes desactivar tu propio perfil.')
-    replace(id, member => ({ ...member, status }))
-  },
+    const index = rows.findIndex(m => m.id === id)
+    if (index < 0) throw new TeamError('El miembro ya no está en el equipo.')
+    rows[index] = edit(rows[index], rows)
+    save(rows)
+  }
+
+  return {
+    actorId: actor.id,
+    list,
+    get memoryOnly() { return store.memoryOnly },
+    create(input: MemberInput) {
+      requirePermission('create')
+      const rows = list()
+      const member: Member = { ...profileFor(rows, input, actor.id), id: crypto.randomUUID(), startDate: lima.format(new Date()), status: 'Active' }
+      save([member, ...rows])
+      return { ...member }
+    },
+    update(id: string, input: Partial<MemberInput>) {
+      requirePermission('edit')
+      replace(id, (member, rows) => ({ ...member, ...profileFor(rows, { ...member, ...input }, actor.id, id) }))
+    },
+    changeStatus(id: string, status: Status) {
+      requirePermission('edit')
+      if (!Object.hasOwn(statusLabels, status)) throw new TeamError('Estado desconocido.')
+      if (id === actor.id && status !== 'Active') throw new TeamError('No puedes desactivar tu propio perfil.')
+      replace(id, member => ({ ...member, status }))
+    },
+  }
 }
+
+export type TeamService = ReturnType<typeof createTeamService>

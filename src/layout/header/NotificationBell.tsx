@@ -3,7 +3,6 @@ import type { HeaderNotification, NotificationCategory } from '../../mocks/heade
 import { Icon } from '../Icon'
 import { HeaderDropdown, type DropdownProps } from './HeaderDropdown'
 
-const storageKey = 'miku51.header.notifications.read.v1'
 const categories: Record<NotificationCategory, { label: string; icon: ComponentProps<typeof Icon>['name'] }> = {
   'low-stock': { label: 'Stock bajo', icon: 'warning' },
   'out-of-stock': { label: 'Agotado', icon: 'inventory' },
@@ -16,19 +15,24 @@ const dateFormat = new Intl.DateTimeFormat('es-PE', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima',
 })
 
-function storedReadIds(): string[] {
+function storedReadIds(key: string): string[] {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
   } catch {
     return []
   }
 }
 
-export function NotificationBell({ notifications, ...dropdown }: DropdownProps & {
+export function NotificationBell({ notifications, storageKey, legacyStorageKey, ...dropdown }: DropdownProps & {
   notifications: readonly HeaderNotification[]
+  storageKey: string
+  legacyStorageKey?: string
 }) {
-  const [readIds, setReadIds] = useState(() => new Set(storedReadIds()))
+  const [readIds, setReadIds] = useState(() => new Set([
+    ...storedReadIds(storageKey),
+    ...(legacyStorageKey ? storedReadIds(legacyStorageKey) : []),
+  ]))
   const [unreadOnly, setUnreadOnly] = useState(false)
   const allFilter = useRef<HTMLButtonElement>(null)
   const unreadFilter = useRef<HTMLButtonElement>(null)
@@ -37,7 +41,7 @@ export function NotificationBell({ notifications, ...dropdown }: DropdownProps &
   const countLabel = `${unread.length} sin leer`
 
   function markRead(ids: string[]) {
-    const next = new Set([...storedReadIds(), ...readIds, ...ids])
+    const next = new Set([...storedReadIds(storageKey), ...readIds, ...ids])
     setReadIds(next)
     try {
       localStorage.setItem(storageKey, JSON.stringify([...next]))

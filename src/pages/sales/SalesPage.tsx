@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
+import { demoRestaurant } from '../../mocks/auth'
 import { createMockSales } from '../../mocks/sales'
 import { dateInput, limaDay, presetRange, previousRange, type SalesPeriod, type SalesRange } from '../../services/salesDates'
 import {
@@ -16,8 +18,9 @@ const rangeDate = new Intl.DateTimeFormat('es-PE', {
 })
 
 export default function SalesPage() {
+  const { restaurant } = useAuth()
   const [today] = useState(() => limaDay(new Date()))
-  const [source] = useState(() => createMockSales(today))
+  const [source] = useState(() => restaurant?.id === demoRestaurant.id ? createMockSales(today) : [])
   const [period, setPeriod] = useState<SalesPeriod>('today')
   const [range, setRange] = useState(() => presetRange('today', today))
   const [page, setPage] = useState(1)

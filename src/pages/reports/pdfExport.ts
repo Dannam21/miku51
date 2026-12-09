@@ -48,12 +48,12 @@ function drawMetrics(doc: jsPDF, report: Report, width: number, top: number) {
   return top + height
 }
 
-export async function downloadReportPdf(report: Report, type: ReportType, range: Range, cutoff: string, caption: string) {
+export async function downloadReportPdf(report: Report, type: ReportType, range: Range, cutoff: string, caption: string, restaurantName: string) {
   if (!report.rows.length) return
   const logo = await loadLogo()
   const doc = new jsPDF({ orientation: report.columns.length > 5 ? 'landscape' : 'portrait', format: 'a4', compress: true })
   const title = reportTypes[type].name
-  doc.setProperties({ title: 'MIKU51 Business · ' + title, author: 'Restaurante Miku51', subject: caption })
+  doc.setProperties({ title: 'MIKU51 Business · ' + title, author: restaurantName, subject: caption })
   doc.setLanguage('es-PE')
   const width = doc.internal.pageSize.getWidth()
   const height = doc.internal.pageSize.getHeight()
@@ -62,7 +62,7 @@ export async function downloadReportPdf(report: Report, type: ReportType, range:
   doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(burgundy)
   doc.text('MIKU51 Business', margin, 16)
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(muted)
-  doc.text('Restaurante Miku51', margin, 22)
+  doc.text(restaurantName, margin, 22)
   doc.setFont('helvetica', 'bold').setFontSize(24).setTextColor(ink)
   doc.text(title, margin, 37)
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(muted)

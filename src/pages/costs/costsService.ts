@@ -1,7 +1,7 @@
-import { convertQuantity, grossMargin, grossProfit, ingredientCost, priceChange, recipeCost, unitPrice } from './temporaryCalculations'
+import { convertQuantity, grossMargin, grossProfit, ingredientCost, marginThresholds, priceChange, recipeCost, unitPrice } from '../../utils/restaurantCosts'
 import type { CostsData, DayRange, Ingredient } from './types'
 
-export const marginThresholds = { low: 30, healthy: 60 }
+export { marginThresholds }
 export const statusLabels = {
   healthy: 'Saludable', attention: 'En observación', low: 'Margen bajo', negative: 'Margen negativo', missing: 'Sin datos',
 } as const

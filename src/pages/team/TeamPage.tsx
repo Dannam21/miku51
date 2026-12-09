@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
 import { Icon } from '../../layout/Icon'
-import { teamService } from '../../services/teamService'
+import { createTeamService } from '../../services/teamService'
+import type { User } from '../../types/auth'
 import { TeamMemberModal } from './TeamMemberModal'
 import { TeamTable } from './TeamTable'
 import { fold, roleLabels, type Role, type TeamDialog } from './types'
@@ -10,6 +12,12 @@ const roleTones = { Admin: 'wine', Waiter: 'gold', Kitchen: 'olive' } satisfies 
 const roles = Object.keys(roleLabels) as Role[]
 
 export function TeamPage() {
+  const { user } = useAuth()
+  return user && <TeamDirectory key={`${user.restaurantId}:${user.id}`} actor={user} />
+}
+
+function TeamDirectory({ actor }: { actor: User }) {
+  const [teamService] = useState(() => createTeamService(actor))
   const [members, setMembers] = useState(teamService.list)
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
@@ -80,7 +88,7 @@ export function TeamPage() {
           <option value="">Todos</option><option value="Active">Activos</option><option value="Inactive">Inactivos</option></select></label>
         <button disabled={!search && !role && !status} onClick={clear}>Limpiar filtros</button>
       </div>
-      {filtered.length ? <TeamTable members={filtered.slice(index * size, (index + 1) * size)}
+      {filtered.length ? <TeamTable actorId={actor.id} members={filtered.slice(index * size, (index + 1) * size)}
         onOpen={(action, member, button) => open({ action, member }, button)}/> :
         <p role="status" className="team-empty">No hay miembros que coincidan con la búsqueda y los filtros.</p>}
       {pages > 1 && <nav className="team-pager" aria-label="Paginación del equipo">
@@ -89,7 +97,7 @@ export function TeamPage() {
     </section>
     <p className="team-feedback" role="status">{message}</p>
     {teamService.memoryOnly && <p className="team-hint">El almacenamiento local no está disponible. Los cambios se conservarán solo en esta pestaña hasta recargar.</p>}
-    {dialog && <TeamMemberModal dialog={dialog} onClose={close} onSave={text => {
+    {dialog && <TeamMemberModal teamService={teamService} dialog={dialog} onClose={close} onSave={text => {
       if (dialog.action === 'create') clear()
       setMembers(teamService.list()); setMessage(text); close()
     }}/>}

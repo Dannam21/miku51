@@ -1,3 +1,4 @@
+import { recipeCost } from '../../utils/restaurantCosts'
 import type { ReportsData } from './reportsMock'
 import { inRange, limaDate, type Range } from './dates'
 
@@ -28,11 +29,8 @@ export function currentInventory(data: ReportsData) {
 // Compatible with #10 gross profit and margin semantics. Missing costs propagate.
 export function dishCost(recipe: ReportsData['dishes'][number]['recipe'], prices: Map<string, number | null>) {
   if (!recipe.length) return null
-  let total = 0
-  for (const line of recipe) {
+  return recipeCost(recipe.map(line => {
     const price = prices.get(line.ingredientId)
-    if (price == null) return null
-    total += Math.round(line.quantity * price)
-  }
-  return total
+    return price == null ? null : Math.round(line.quantity * price)
+  }))
 }

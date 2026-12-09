@@ -5,7 +5,7 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { authPreviewRoutes } from './pages/dev/authPreviewRoutes'
-import { adminReturnRoutes } from './routes/adminAccess'
+import { adminHome, adminReturnRoutes } from './routes/adminAccess'
 import { routePatterns } from './routes/paths'
 
 const AdminRoutes = lazy(() => import('./routes/AdminRoutes'))
@@ -16,7 +16,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<LoginPage returnRoutes={returnRoutes} />} />
+        <Route path="/login" element={<LoginPage returnRoutes={returnRoutes} homePath={adminHome.path} />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         {AuthPreviewPage && authPreviewRoutes.map(route => (

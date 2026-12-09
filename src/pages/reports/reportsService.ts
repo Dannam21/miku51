@@ -1,3 +1,4 @@
+import { grossMargin, grossProfit, marginThresholds } from '../../utils/restaurantCosts'
 import { displayDate, inRange, type Range } from './dates'
 import type { ReportsData } from './reportsMock'
 import { currentInventory, dishCost, periodOrders } from './reportDataAdapter'
@@ -103,10 +104,11 @@ function profitability(data: ReportsData, range: Range): Report {
   const dishes = inRange(data.today, range) ? data.dishes : []
   const rows = dishes.map(dish => {
     const cost = dishCost(dish.recipe, prices)
-    const profit = cost === null ? null : dish.salePrice - cost
-    const margin = profit === null || dish.salePrice <= 0 ? null : profit / dish.salePrice * 100
+    const profit = grossProfit(dish.salePrice, cost)
+    const margin = grossMargin(dish.salePrice, profit)
     if (margin !== null) margins.push(margin)
-    const status = margin === null ? 'Sin datos' : margin < 0 ? 'Bajo · negativo' : margin < 30 ? 'Bajo' : margin < 60 ? 'Atención' : 'Saludable'
+    const status = margin === null ? 'Sin datos' : margin < 0 ? 'Bajo · negativo'
+      : margin < marginThresholds.low ? 'Bajo' : margin < marginThresholds.healthy ? 'Atención' : 'Saludable'
     return [dish.name, dish.category, soles(dish.salePrice), cost === null ? null : soles(cost),
       profit === null ? null : soles(profit), margin === null ? null : Number(margin.toFixed(2)), status]
   })
@@ -116,7 +118,7 @@ function profitability(data: ReportsData, range: Range): Report {
       col('Ganancia bruta unitaria', 'money'), col('Margen porcentual', 'percent'), col('Estado de rentabilidad', 'status')],
     rows, metrics: [metric('Margen bruto promedio', mean, 'percent'),
       metric('Costo de alimentos promedio', mean === null ? null : 100 - mean, 'percent'),
-      metric('Platos con bajo margen', margins.filter(m => m < 30).length), metric('Platos analizados', margins.length)],
+      metric('Platos con bajo margen', margins.filter(m => m < marginThresholds.low).length), metric('Platos analizados', margins.length)],
     totals: ['Margen promedio', '', '', '', '', mean, ''],
   }
 }

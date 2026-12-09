@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
 import { Icon } from '../../layout/Icon'
+import { demoRestaurant } from '../../mocks/auth'
 import { compareDates, displayDate, limaDate, periods, resolveRange, shiftDate, type Filter, type Period } from './dates'
 import { createReportsMock } from './reportsMock'
 import { buildReport, dailySummary } from './reportsService'
@@ -26,6 +28,7 @@ function ReportDateFilter({ filter, onChange, error }: { filter: Filter; onChang
 }
 
 export function ReportsPage() {
+  const { restaurant } = useAuth()
   const [today, setToday] = useState(() => limaDate())
   useEffect(() => {
     // Lima uses UTC-05 year-round. Refresh a mounted dashboard at local midnight.
@@ -33,7 +36,9 @@ export function ReportsPage() {
     const timer = window.setTimeout(() => setToday(limaDate()), Math.max(1, next - Date.now()))
     return () => window.clearTimeout(timer)
   }, [today])
-  const data = useMemo(() => createReportsMock(today), [today])
+  const demo = restaurant?.id === demoRestaurant.id
+  const data = useMemo(() => demo ? createReportsMock(today)
+    : { today, ingredients: [], dishes: [], purchases: [], waste: [], orders: [] }, [demo, today])
   const summary = useMemo(() => dailySummary(data), [data])
   const [type, setType] = useState<ReportType>('ventas')
   const [filters, setFilters] = useState<Partial<Record<ReportType, Filter>>>({})
@@ -49,12 +54,12 @@ export function ReportsPage() {
   const [pdfState, setPdfState] = useState<'idle' | 'generating' | { failedReport: Report }>('idle')
 
   async function exportPdf() {
-    if (exportingPdf.current || error || !report.rows.length) return
+    if (!restaurant || exportingPdf.current || error || !report.rows.length) return
     exportingPdf.current = true
     setPdfState('generating')
     try {
       const { downloadReportPdf } = await import('./pdfExport')
-      await downloadReportPdf(report, type, range, today, caption)
+      await downloadReportPdf(report, type, range, today, caption, restaurant.name)
       setPdfState('idle')
     } catch {
       setPdfState({ failedReport: report })

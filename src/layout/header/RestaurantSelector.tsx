@@ -1,20 +1,21 @@
 import { Icon } from '../Icon'
 import { HeaderDropdown, type DropdownProps } from './HeaderDropdown'
-import type { RestaurantBranch } from './headerSession'
+import type { RestaurantBranch } from '../../types/auth'
 
-export function RestaurantSelector({ branch, branches, onSelect, ...dropdown }: DropdownProps & {
+export function RestaurantSelector({ restaurantName, branch, branches, onSelect, ...dropdown }: DropdownProps & {
+  restaurantName: string
   branch: RestaurantBranch
   branches: readonly RestaurantBranch[]
   onSelect: (id: string) => void
 }) {
   return (
-    <HeaderDropdown name="restaurant" label={`Sucursales · ${branch.name}, ${branch.location}`} {...dropdown}
+    <HeaderDropdown name="restaurant" label={`Sucursales · ${restaurantName}, ${branch.label}`} {...dropdown}
       trigger={<>
         <img className="admin-mascot" src={`${import.meta.env.BASE_URL}assets/agents/miku-principal.png`}
           alt="" width={1105} height={1423} />
         <span className="admin-restaurant-name">
-          <strong>{branch.name}</strong>
-          <span className="header-location"><Icon name="location" />{branch.location}</span>
+          <strong>{restaurantName}</strong>
+          <span className="header-location"><Icon name="location" />{branch.label}</span>
         </span>
         <span className="header-chevron"><Icon name="chevron" /></span>
       </>}>

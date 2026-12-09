@@ -7,13 +7,14 @@ import { resolveAuthReturn, type AuthReturnRoute } from '../../utils/authRedirec
 import { AuthLayout } from './components/AuthLayout'
 import { LoginForm } from './components/LoginForm'
 
-export function LoginPage({ returnRoutes = [] }: { returnRoutes?: readonly AuthReturnRoute[] }) {
+export function LoginPage({ returnRoutes = [], homePath }: { returnRoutes?: readonly AuthReturnRoute[]; homePath?: string }) {
   const { isLoading, session, login } = useAuth()
   const { state } = useLocation()
   const [logoutOpen, setLogoutOpen] = useState(false)
   const logoutTrigger = useRef<HTMLButtonElement>(null)
   const confirmation = useRef<HTMLHeadingElement>(null)
-  const returnTo = session && resolveAuthReturn(state, session.user.role, returnRoutes)
+  const returnTo = session && (resolveAuthReturn(state, session.user.role, returnRoutes)
+    ?? (homePath && resolveAuthReturn({ returnTo: homePath }, session.user.role, returnRoutes)))
   const focusEmail = typeof state === 'object' && state !== null && state.signedOut === true
 
   useEffect(() => {

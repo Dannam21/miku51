@@ -1,6 +1,5 @@
-import type { Unit } from './types'
-
-// Module-local calculations pending the shared src/utils contract.
+export type Unit = 'g' | 'kg' | 'ml' | 'L' | 'ud.'
+export const marginThresholds = { low: 30, healthy: 60 }
 const units = {
   g: { kind: 'mass', factor: 1 }, kg: { kind: 'mass', factor: 1000 },
   ml: { kind: 'volume', factor: 1 }, L: { kind: 'volume', factor: 1000 },

@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../../layout/Icon'
-import { TeamError, teamService } from '../../services/teamService'
-import { currentAdminId } from './currentAdminAdapter'
+import { TeamError, type TeamService } from '../../services/teamService'
 import { formatDate, initials, roleLabels, statusLabels, type Role, type TeamDialog } from './types'
 
-export function TeamMemberModal({ dialog, onClose, onSave }: {
-  dialog: TeamDialog; onClose: () => void; onSave: (message: string) => void
+export function TeamMemberModal({ dialog, teamService, onClose, onSave }: {
+  dialog: TeamDialog; teamService: TeamService; onClose: () => void; onSave: (message: string) => void
 }) {
   const { action } = dialog
   const member = dialog.action === 'create' ? undefined : dialog.member
-  const self = member?.id === currentAdminId
+  const self = member?.id === teamService.actorId
   const nextStatus = member?.status === 'Active' ? 'Inactive' : 'Active'
   const statusVerb = nextStatus === 'Active' ? 'Activar' : 'Desactivar'
   const title = { create: 'Agregar miembro', edit: 'Editar miembro', role: 'Cambiar rol',

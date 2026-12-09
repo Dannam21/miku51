@@ -1,7 +1,9 @@
-export const roleLabels = { Admin: 'Administrador', Waiter: 'Mesero', Kitchen: 'Cocina' } as const
+import { userRoleLabels, type UserRole, type UserStatus } from '../../types/auth'
+
+export const roleLabels = userRoleLabels
 export const statusLabels = { Active: 'Activo', Inactive: 'Inactivo' } as const
-export type Role = keyof typeof roleLabels
-export type Status = keyof typeof statusLabels
+export type Role = UserRole
+export type Status = UserStatus
 export type MemberInput = { name: string; email: string; phone: string; role: Role }
 export type Member = MemberInput & { id: string; startDate: string; status: Status }
 export type MemberAction = 'details' | 'edit' | 'role' | 'status'

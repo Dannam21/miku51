@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react'
-import { Link, Outlet, Route, Routes } from 'react-router-dom'
+import { Link, matchPath, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { ProtectedRoute } from '../components/auth/ProtectedRoute'
 import { RoleGuard } from '../components/auth/RoleGuard'
 import { useAuth } from '../hooks/useAuth'
@@ -35,24 +35,26 @@ function NotFound() {
   )
 }
 
+function RequireAdminPermission() {
+  const { pathname } = useLocation()
+  const permission = adminReturnRoutes.find(route => matchPath(route.path, pathname))
+  return permission ? <RoleGuard permission={permission} home={adminHome} /> : <NotFound />
+}
+
 export default function AdminRoutes() {
+  const { restaurant } = useAuth()
   return (
     <Routes>
       <Route element={<ProtectedRoute />}>
-        <Route element={<AdminLayout />}>
-          <Route element={<Suspense fallback={<RouteLoading />}><Outlet /></Suspense>}>
-            {adminModules.map(({ path, label }) => {
-              const permission = adminReturnRoutes.find(route => route.path === path)
-              if (!permission) return null
-              const Page = pages[path]
-              return (
-                <Route key={path} path={path} element={
-                  <RoleGuard permission={permission} home={adminHome}>
-                    {Page ? <Page /> : <AdminModulePage title={label} />}
-                  </RoleGuard>
-                } />
-              )
-            })}
+        <Route element={<RequireAdminPermission />}>
+          <Route element={<AdminLayout />}>
+            <Route element={<Suspense fallback={<RouteLoading />}><Outlet /></Suspense>}>
+              {adminModules.map(({ path, label }) => {
+                const Page = pages[path]
+                return <Route key={path} path={path}
+                  element={Page ? <Page key={restaurant?.id} /> : <AdminModulePage title={label} />} />
+              })}
+            </Route>
           </Route>
         </Route>
       </Route>

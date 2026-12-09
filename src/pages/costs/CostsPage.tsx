@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
 import { Icon } from '../../layout/Icon'
+import { demoRestaurant } from '../../mocks/auth'
 import { createCostsMock } from './costsMock'
 import { createCostsService, marginThresholds, percentLabel, quantityLabel, soles } from './costsService'
 import { formatDay, limaToday, monthStart } from './dates'
@@ -13,9 +15,12 @@ function average(values: (number | null)[]) {
 }
 
 export default function CostsPage() {
+  const { restaurant } = useAuth()
   const [{ today, service }] = useState(() => {
     const today = limaToday(new Date())
-    return { today, service: createCostsService(createCostsMock(today)) }
+    const data = restaurant?.id === demoRestaurant.id ? createCostsMock(today)
+      : { ingredients: [], dishes: [], purchases: [], suppliers: [], waste: [] }
+    return { today, service: createCostsService(data) }
   })
   const dishes = service.profitability(today)
   const start = monthStart(today)

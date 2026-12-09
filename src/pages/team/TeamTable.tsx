@@ -1,5 +1,4 @@
 import { useId, useRef } from 'react'
-import { currentAdminId } from './currentAdminAdapter'
 import { formatDate, initials, roleLabels, statusLabels, type Member, type MemberAction } from './types'
 
 type OpenMember = (action: MemberAction, member: Member, trigger: HTMLButtonElement) => void
@@ -8,11 +7,11 @@ const rolePaths = {
   Waiter: 'M4 3v6a3 3 0 0 0 6 0V3 M7 3v18 M19 3c-4 4-5 9-1 10h1 M19 3v18',
   Kitchen: 'M6 13a5 5 0 0 1 0-10 6 6 0 0 1 11 0 5 5 0 0 1 1 10v8H6z M6 17h12',
 }
-function Actions({ member, onOpen }: { member: Member; onOpen: OpenMember }) {
+function Actions({ actorId, member, onOpen }: { actorId: string; member: Member; onOpen: OpenMember }) {
   const id = useId()
   const menu = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const self = member.id === currentAdminId
+  const self = member.id === actorId
   function choose(action: MemberAction) {
     menu.current?.hidePopover()
     onOpen(action, member, trigger.current!)
@@ -50,19 +49,19 @@ function Actions({ member, onOpen }: { member: Member; onOpen: OpenMember }) {
     </div>
   </>
 }
-export function TeamTable({ members, onOpen }: { members: Member[]; onOpen: OpenMember }) {
+export function TeamTable({ actorId, members, onOpen }: { actorId: string; members: Member[]; onOpen: OpenMember }) {
   return <div className="team-table-wrap" role="region" aria-label="Directorio de personal" tabIndex={0}>
     <table className="team-table"><thead><tr>{['Miembro', 'Rol', 'Contacto', 'Ingreso', 'Estado', 'Opciones'].map(label =>
       <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>{members.map(m => <tr key={m.id}>
         <th scope="row"><div className="team-person"><span className={'team-avatar ' + m.role} aria-hidden="true">{initials(m.name)}</span>
-          <span>{m.name} {m.id === currentAdminId && <small className="team-self">Tú</small>}</span></div></th>
+          <span>{m.name} {m.id === actorId && <small className="team-self">Tú</small>}</span></div></th>
         <td><span className={'team-badge ' + m.role}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d={rolePaths[m.role]}/></svg>{roleLabels[m.role]}</span></td>
         <td className="team-contact"><span>{m.email}</span><small>{m.phone}</small></td>
         <td>{formatDate(m.startDate)}</td>
         <td><span className={'team-status ' + m.status}>{statusLabels[m.status]}</span></td>
-        <td><Actions member={m} onOpen={onOpen}/></td>
+        <td><Actions actorId={actorId} member={m} onOpen={onOpen}/></td>
       </tr>)}</tbody>
     </table>
   </div>
