@@ -12,6 +12,12 @@ const paths = {
   menu: 'M3 6h18M3 12h18M3 18h18',
   close: 'm6 6 12 12M18 6 6 18',
   bell: 'M18 8a6 6 0 0 0-12 0c0 6-3 7-3 9h18c0-2-3-3-3-9M10 21h4',
+  location: 'M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  check: 'm5 12 4 4L19 6',
+  warning: 'M12 3 2 20h20L12 3Zm0 6v5m0 3h.01',
+  purchase: 'M5 8h14l2 13H3L5 8Zm4 3V6a3 3 0 0 1 6 0v5',
+  waste: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-8 3v7m4-7v7',
+  logout: 'M10 4H4v16h6m4-12 4 4-4 4m4-4H9',
   profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2',
 }
 
