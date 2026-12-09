@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthError } from '../../../services/authService'
 import type { AuthContextValue } from '../../../types/auth'
@@ -25,6 +25,10 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
   const [submitting, setSubmitting] = useState(false)
   const inFlight = useRef(false)
   const emailInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (focusEmail) emailInput.current?.focus()
+  }, [focusEmail])
 
   function fillCredentials(email: string, password: string) {
     const emailField = emailInput.current
@@ -88,7 +92,7 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
             Correo electrónico
           </label>
           <input ref={emailInput} id="login-email" name="email" type="email" placeholder="correo@ejemplo.com" autoComplete="username" autoCapitalize="none"
-            spellCheck={false} required autoFocus={focusEmail} onInput={() => clearError('email')}
+            spellCheck={false} required onInput={() => clearError('email')}
             aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'login-email-error' : undefined} />
           {fieldErrors.email && <p className="auth-field-error" id="login-email-error" role="alert">{fieldErrors.email}</p>}
         </div>

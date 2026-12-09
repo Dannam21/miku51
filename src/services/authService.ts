@@ -57,7 +57,6 @@ export const authService = {
       if (user.status !== 'Active') throw new AuthError('inactive-user', 'Esta cuenta está inactiva.')
       const session = sessionFor(user, account.kind === 'demo' ? demoRestaurant : account.registration.restaurant)
       if (!session) throw new AuthError('invalid-session', 'No se pudo iniciar la sesión de este restaurante.')
-      saveUserId(session.user.id)
       return session
     } catch (error) {
       if (error instanceof RegistrationStorageError) throw new AuthError('storage', error.message)

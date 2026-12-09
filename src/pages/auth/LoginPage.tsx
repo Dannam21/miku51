@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { LogoutDialog } from '../../components/auth/LogoutDialog'
 import { useAuth } from '../../hooks/useAuth'
 import { userRoleLabels } from '../../types/auth'
+import { resolveAuthReturn, type AuthReturnRoute } from '../../utils/authRedirect'
 import { AuthLayout } from './components/AuthLayout'
 import { LoginForm } from './components/LoginForm'
 
-export function LoginPage() {
-  const { isLoading, session, login, logout } = useAuth()
-  const [signedOutHere, setSignedOutHere] = useState(false)
+export function LoginPage({ returnRoutes = [] }: { returnRoutes?: readonly AuthReturnRoute[] }) {
+  const { isLoading, session, login } = useAuth()
+  const { state } = useLocation()
+  const [logoutOpen, setLogoutOpen] = useState(false)
+  const logoutTrigger = useRef<HTMLButtonElement>(null)
   const confirmation = useRef<HTMLHeadingElement>(null)
+  const returnTo = session && resolveAuthReturn(state, session.user.role, returnRoutes)
+  const focusEmail = typeof state === 'object' && state !== null && state.signedOut === true
 
   useEffect(() => {
-    if (session) confirmation.current?.focus()
-  }, [session])
+    if (session && !returnTo) confirmation.current?.focus()
+  }, [session, returnTo])
+
+  if (returnTo) return <Navigate replace to={returnTo} />
 
   return (
     <AuthLayout>
@@ -29,13 +38,14 @@ export function LoginPage() {
             <div><dt>Rol</dt><dd>{userRoleLabels[session.user.role]}</dd></div>
             <div><dt>Restaurante</dt><dd>{session.restaurant.name}</dd></div>
           </dl>
-          <button className="auth-primary" type="button" onClick={() => { setSignedOutHere(true); logout() }}>Cerrar sesión</button>
+          <button ref={logoutTrigger} className="auth-primary" type="button" aria-haspopup="dialog" onClick={() => setLogoutOpen(true)}>Cerrar sesión</button>
+          <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} returnFocusRef={logoutTrigger} />
         </section>
       ) : (
         <section aria-labelledby="login-title">
           <h1 className="auth-title auth-welcome" id="login-title">¡Bienvenido de nuevo!</h1>
           <p className="auth-subtitle">Inicia sesión para gestionar tu restaurante.</p>
-          <LoginForm login={login} focusEmail={signedOutHere} />
+          <LoginForm login={login} focusEmail={focusEmail} />
         </section>
       )}
     </AuthLayout>

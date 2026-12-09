@@ -74,7 +74,6 @@ La aplicación permite navegar con una sesión vacía. Para activar explícitame
 ### Integración posterior
 
 - **#1, Login.** Invocar `await login({ email, password })`, mostrar el `AuthError` y usar `isLoading` durante la restauración inicial.
-- **#3, Protección de rutas y logout.** Consultar `isLoading`, `isAuthenticated` y `user.role` en las rutas protegidas. Invocar `logout()` y realizar la redirección según el routing de esa rama.
 - **#5, Recuperación.** Incorporar el flujo en su propio servicio cuando corresponda.
 - **#7, Routing.** Conservar una sola instancia de `AuthProvider` por encima del árbol de rutas. Los componentes bajo ese árbol acceden a la sesión con `useAuth()`.
 - **#8, Header.** Sustituir `demoHeaderSession` por un `HeaderSession` construido desde `useAuth()`. Mapear el nombre a `user.name`, el rol con `userRoleLabels`, las sucursales a `restaurant.branches`, `selectedBranchId` a `session.branch?.id ?? restaurant.mainBranchId` y la acción de salida a `logout`. `UserMenu` calcula las iniciales a partir del nombre. El nombre y la ubicación visibles proceden de la sucursal seleccionada.
@@ -82,7 +81,7 @@ La aplicación permite navegar con una sesión vacía. Para activar explícitame
 
 ### Seguridad y migración
 
-El usuario guardado y las credenciales ficticias son datos de demostración modificables desde el navegador. Para producción, el backend debe verificar identidad y permisos, administrar una sesión segura y validar cada operación. La migración sustituirá el servicio simulado y su almacenamiento por el cliente de ese backend, manteniendo el contrato que consumen los componentes. El cierre detectado por esta simulación afecta a la instancia actual del proveedor. Otras pestañas reflejan el cambio al recargarse.
+El usuario guardado y las credenciales ficticias son datos de demostración modificables desde el navegador. Para producción, el backend debe verificar identidad y permisos, administrar una sesión segura y validar cada operación. La migración sustituirá el servicio simulado y su almacenamiento por el cliente de ese backend, manteniendo el contrato que consumen los componentes. El proveedor sincroniza los cambios de sesión entre pestañas del mismo origen mediante los eventos de almacenamiento.
 
 ## Inicio de sesión • Issue #1
 
@@ -92,7 +91,7 @@ El diseño utiliza el logo oficial de `public/assets/branding/logo-miku51.png` y
 
 Durante la restauración se muestra un estado de carga. Al autenticar o restaurar una sesión, la pantalla muestra el usuario, su rol y el restaurante. **Cerrar sesión** delega a `useAuth().logout()` y devuelve el foco al correo. El alcance actual admite los tres roles activos en la demostración, aunque el Issue original solo mencionaba al administrador. La sesión sigue siendo exclusivamente una simulación frontend.
 
-- **#3 y #7.** Al integrar el panel, sustituir la confirmación temporal de `LoginPage` por la navegación a la ruta real que defina el enrutamiento. Aplicar la autorización y la redirección de salida en el flujo protegido.
+- **#7.** Al integrar el panel, suministrar a `LoginPage` las rutas administrativas disponibles para autorizar el retorno. El inicio de sesión directo sigue mostrando la confirmación mientras el panel está en una rama independiente.
 - **#5.** El enlace **¿Olvidaste tu contraseña?** abre la recuperación simulada en `/forgot-password`.
 
 ## Registro de restaurante • Issue #4
@@ -121,3 +120,43 @@ El cambio deriva un nuevo verificador PBKDF2 con una sal nueva. Para cuentas reg
 Para restaurar únicamente las contraseñas ficticias originales, elimina la clave `miku51.auth.demo-passwords.v1` desde el almacenamiento local del origen en las herramientas del navegador. Las cuentas registradas y la clave de sesión se conservan.
 
 Los controles del navegador son parte de la simulación. La versión de producción requiere un servidor responsable de la identidad, la entrega de códigos, las expiraciones, los límites de intentos, las autorizaciones de un solo uso, la actualización de credenciales y la revocación de sesiones.
+
+## Protección de rutas y cierre de sesión • Issue #3
+
+El objetivo original es impedir que alguien sin sesión acceda al panel y permitir cerrar sesión. En esta rama, la matriz de permisos, la pantalla de acceso restringido, el modal y la vista de pruebas permiten verificar el comportamiento antes de integrar el panel.
+
+- `ProtectedRoute` consulta `useAuth()`. Durante la restauración muestra **Verificando tu sesión…**. Con una sesión activa monta el contenido o un `Outlet`. Si falta la sesión, reemplaza la entrada del historial con `/login` y conserva la ruta solicitada en el estado de React Router.
+- `RoleGuard` consulta el rol de la sesión y verifica el permiso del módulo y la acción. Ante una denegación, `AccessDeniedPage` conserva la sesión y ofrece una ruta inicial autorizada. Un rol desconocido carece de permisos.
+- `LoginPage` resuelve el retorno con una lista de rutas internas disponibles y autorizadas. Conserva la búsqueda y el fragmento de una ruta válida. Si se solicitó una ruta desconocida, externa o restringida, elige la primera entrada autorizada. Login directo conserva la confirmación de sesión, igual que un retorno sin destinos disponibles.
+- `LogoutDialog` usa el diálogo modal nativo y sitúa el foco inicial en **Cancelar**. Escape, Cancelar y el botón de cierre devuelven el foco al disparador. Confirmar llama a `useAuth().logout()` una vez y reemplaza la entrada actual con `/login`.
+
+### Matriz provisional
+
+**Lectura** incluye entrar y consultar. **Gestión** incluye además crear, editar y eliminar cuando el módulo ofrezca esas operaciones. La autorización se consulta en `src/config/permissions.ts`.
+
+| Módulo | Administrador | Mesero | Cocina |
+| --- | --- | --- | --- |
+| Inicio | Lectura | Lectura | Lectura |
+| Ventas | Gestión | Lectura | Restringido |
+| Carta | Gestión | Lectura | Lectura |
+| Inventario | Gestión | Restringido | Restringido |
+| Costos | Gestión | Restringido | Restringido |
+| Reportes | Gestión | Restringido | Restringido |
+| Equipo | Gestión | Restringido | Restringido |
+| Agentes | Gestión | Restringido | Restringido |
+| Configuración | Gestión | Restringido | Restringido |
+
+### Pruebas locales y persistencia
+
+Abre `http://127.0.0.1:5173/dev/auth-preview` en desarrollo. La vista utiliza el usuario, restaurante y sucursal de la sesión. Inicio y Carta están abiertos a los tres roles. Ventas admite a Administrador y Mesero. Administración exige el permiso de edición de Equipo. Las cuentas ficticias activas y su contraseña inicial están en la sección de autenticación anterior. También puedes probar con una cuenta de Register o con una contraseña obtenida mediante Forgot Password.
+
+La sesión sigue persistiendo solo `userId` en `miku51.auth.session.v1`. El cierre elimina esa entrada y conserva la marca existente que impide reiniciar una sesión ficticia. Las cuentas registradas, sus restaurantes y sucursales, los verificadores de contraseña y los datos independientes permanecen almacenados. Las pestañas del mismo origen restauran o invalidan su sesión cuando cambia esa entrada. Con el almacenamiento bloqueado, la sincronización entre pestañas y la persistencia dependen de las capacidades del navegador.
+
+La vista de pruebas está excluida del build de producción. Login, Register y Forgot Password siguen siendo públicos. Estos controles son una simulación frontend. El servidor deberá verificar la identidad, la sesión, el restaurante, el rol y el permiso de cada operación.
+
+### Integraciones pendientes
+
+- **#6, Admin Layout.** Envolver el único `AdminLayout` con `ProtectedRoute` antes de montar su `Outlet`. Reutilizar el Sidebar de esa rama.
+- **#7, Admin Routing.** Mantener las rutas públicas fuera del layout protegido. Usar `paths` de esa rama para montar los `RoleGuard` de cada módulo y construir la lista de retorno de Login. Ubicar Inicio como primer destino disponible y aplicar el permiso de Inventario también a sus subrutas.
+- **#8, Header.** Derivar `HeaderSession` de `useAuth()`, con el nombre, la etiqueta del rol, las sucursales del restaurante y el identificador de la sucursal activa. Conectar `HeaderSession.logout` a la apertura de un único `LogoutDialog`. Tras cerrar el desplegable, devolver el foco a su disparador si se cancela el modal. Exponer Configuración solo si su ruta existe y el rol tiene acceso.
+- **#12, Equipo.** Sustituir `currentAdminAdapter` por `useAuth().user.id`, conservar la protección contra desactivar o degradar al administrador actual y consultar la acción correspondiente para cada operación.

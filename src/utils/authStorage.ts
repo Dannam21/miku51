@@ -1,4 +1,4 @@
-const sessionKey = 'miku51.auth.session.v1'
+export const sessionKey = 'miku51.auth.session.v1'
 const demoDisabledKey = 'miku51.auth.demo-disabled.v1'
 
 // null means no saved session. undefined means storage could not be trusted or accessed.
