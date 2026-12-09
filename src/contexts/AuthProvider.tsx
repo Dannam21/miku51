@@ -18,7 +18,7 @@ export function AuthProvider({ children, demo = false }: { children: ReactNode; 
   }, [initialDemo])
 
   const login = useCallback(async (credentials: LoginCredentials) => {
-    const nextSession = authService.login(credentials)
+    const nextSession = await authService.login(credentials)
     sessionChanged.current = true
     setSession(nextSession)
     return nextSession
@@ -37,6 +37,7 @@ export function AuthProvider({ children, demo = false }: { children: ReactNode; 
     isAuthenticated: Boolean(session),
     isLoading: session === undefined,
     login,
+    register: authService.register,
     logout,
   }), [session, login, logout])
 

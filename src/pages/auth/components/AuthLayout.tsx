@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import '../login.css'
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export function AuthLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <main className="auth-layout">
-      <div className="auth-card">
+    <main className={wide ? 'auth-layout auth-layout-wide' : 'auth-layout'}>
+      <div className={wide ? 'auth-card auth-card-wide' : 'auth-card'}>
         <div className="auth-card-frame" aria-hidden="true" />
         <img
           className="auth-logo"

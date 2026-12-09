@@ -23,7 +23,7 @@ export function LoginPage() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg>
           </span>
           <h1 className="auth-title" id="session-title" ref={confirmation} tabIndex={-1}>Sesión iniciada</h1>
-          <p className="auth-subtitle">Ya puedes verificar tu acceso de demostración.</p>
+          <p className="auth-subtitle">Ingresaste a la cuenta de tu restaurante.</p>
           <dl className="auth-session-data">
             <div><dt>Usuario</dt><dd>{session.user.name}</dd></div>
             <div><dt>Rol</dt><dd>{userRoleLabels[session.user.role]}</dd></div>

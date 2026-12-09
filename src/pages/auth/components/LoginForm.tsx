@@ -1,6 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { AuthError } from '../../../services/authService'
 import type { AuthContextValue } from '../../../types/auth'
+import { isEmail, normalizeEmail } from '../../../utils/registrationValidation'
 import { DemoAccess } from './DemoAccess'
 import { PasswordInput } from './PasswordInput'
 
@@ -12,6 +14,7 @@ function loginError(error: unknown) {
     if (error.code === 'invalid-credentials') return 'El correo o la contraseña son incorrectos.'
     if (error.code === 'inactive-user') return 'Tu cuenta está inactiva. Contacta con el administrador.'
     if (error.code === 'missing-fields') return 'Ingresa tu correo electrónico y contraseña.'
+    if (error.code === 'storage') return error.message
   }
   return 'No pudimos iniciar sesión. Vuelve a intentarlo.'
 }
@@ -48,11 +51,11 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
 
     const form = event.currentTarget
     const data = new FormData(form)
-    const email = String(data.get('email') ?? '').trim()
+    const email = normalizeEmail(String(data.get('email') ?? ''))
     const password = String(data.get('password') ?? '')
     const nextErrors: FieldErrors = {}
     if (!email) nextErrors.email = 'Ingresa tu correo electrónico.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = 'Ingresa un correo electrónico válido.'
+    else if (!isEmail(email)) nextErrors.email = 'Ingresa un correo electrónico válido.'
     if (!password.trim()) nextErrors.password = 'Ingresa tu contraseña.'
 
     setNotice('')
@@ -108,8 +111,7 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
       <div className="auth-divider" aria-hidden="true" />
       {import.meta.env.DEV && <DemoAccess fillCredentials={fillCredentials} />}
       <p className="auth-register">¿No tienes una cuenta?{' '}
-        <button className="auth-text-button" type="button"
-          onClick={() => setNotice('El registro de cuentas estará disponible próximamente.')}>Regístrate</button>
+        <Link className="auth-text-button" to="/register">Regístrate</Link>
       </p>
       <div className="auth-notice" role="status">{notice}</div>
     </>

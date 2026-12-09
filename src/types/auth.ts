@@ -26,6 +26,8 @@ export interface Restaurant {
   location: string
   mainBranchId: string
   branches: readonly RestaurantBranch[]
+  type?: string
+  ruc?: string
 }
 
 export interface AuthSession {
@@ -39,6 +41,22 @@ export interface LoginCredentials {
   password: string
 }
 
+export interface RegistrationData extends LoginCredentials {
+  adminName: string
+  phone: string
+  confirmPassword: string
+  restaurantName: string
+  restaurantType: string
+  customType: string
+  address: string
+  ruc: string
+}
+
+export interface RegistrationResult {
+  user: User
+  restaurant: Restaurant
+}
+
 export interface AuthContextValue {
   user: User | null
   restaurant: Restaurant | null
@@ -46,5 +64,6 @@ export interface AuthContextValue {
   isAuthenticated: boolean
   isLoading: boolean
   login: (credentials: LoginCredentials) => Promise<AuthSession>
+  register: (data: RegistrationData) => Promise<RegistrationResult>
   logout: () => void
 }

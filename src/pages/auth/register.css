@@ -1,0 +1,82 @@
+.auth-layout-wide {
+  padding-block: clamp(2.85rem, 5svh, 4rem) 1.5rem;
+}
+
+.auth-card-wide {
+  width: min(100%, clamp(34rem, 49vw, 46rem));
+  padding-inline: clamp(1.15rem, 2.6vw, 2.35rem);
+  padding-bottom: clamp(2.75rem, 3.7vw, 3.45rem);
+}
+
+.auth-card-wide .auth-logo {
+  width: min(78%, clamp(14rem, 31svh, 19rem));
+  margin-block: -2.5rem .5rem;
+}
+
+.register-form {
+  display: grid;
+  gap: clamp(.7rem, 1.5svh, 1rem);
+  margin-top: clamp(.8rem, 1.75svh, 1.15rem);
+}
+
+.register-section { min-width: 0; }
+.register-section-title {
+  display: flex;
+  align-items: center;
+  gap: .56rem;
+  margin-bottom: .48rem;
+  padding: .4rem .8rem;
+  border-radius: 1.2rem;
+  background: #f8e4cf;
+  color: var(--auth-wine-deep);
+  font-size: clamp(.95rem, 1.45vw, 1.08rem);
+  font-weight: 780;
+}
+
+.register-fields {
+  display: grid;
+  align-items: start;
+  gap: .52rem 1rem;
+}
+
+.register-form .auth-field { gap: .23rem; }
+.register-form .auth-field label { font-size: .94rem; line-height: 1.2; }
+.register-form .auth-field:has(:required) > label::after {
+  margin-inline-start: -.25rem;
+  color: var(--auth-wine);
+  content: '*' / '';
+}
+.register-form .auth-field input, .register-form .auth-field select {
+  min-height: 2.75rem;
+  padding-block: .43rem;
+}
+
+.register-form select {
+  width: 100%;
+  min-width: 0;
+  padding-inline: .8rem .35rem;
+  border: 1px solid #bd8a7c;
+  border-radius: .7rem;
+  appearance: auto;
+  background: var(--auth-paper);
+  color: var(--auth-ink);
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+
+.register-form select:invalid { color: #78625b; }
+.register-form select[aria-invalid='true'] { border-color: var(--auth-error); }
+.register-form .auth-primary { min-height: clamp(2.9rem, 5.5svh, 3.35rem); }
+
+@container (min-width: 28rem) {
+  .register-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .register-full { grid-column: 1 / -1; }
+  .register-phone { grid-column: 1 / -1; width: calc((100% - 1rem) / 2); }
+  .register-form .auth-field input, .register-form .auth-field select { min-height: 2.5rem; }
+}
+
+@media (max-width: 36rem) {
+  .auth-layout-wide { padding-top: 3.35rem; }
+  .auth-card-wide { padding-inline: clamp(.9rem, 4.6vw, 1.7rem); }
+  .auth-card-wide .auth-logo { width: min(78%, 14.5rem); margin-top: -2.15rem; }
+}
