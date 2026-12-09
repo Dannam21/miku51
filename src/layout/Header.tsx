@@ -1,29 +1,53 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { headerNotifications } from '../mocks/headerNotifications'
 import { Icon } from './Icon'
+import type { HeaderPanel } from './header/HeaderDropdown'
+import { NotificationBell } from './header/NotificationBell'
+import { RestaurantSelector } from './header/RestaurantSelector'
+import { UserMenu } from './header/UserMenu'
+import { demoHeaderSession, type HeaderSession } from './header/headerSession'
+import './header/header.css'
 
-export function Header({ menuOpen, onOpenMenu }: {
+export function Header({ menuOpen, onOpenMenu, session = demoHeaderSession }: {
   menuOpen: boolean
   onOpenMenu: () => void
+  session?: HeaderSession
 }) {
+  const { key } = useLocation()
+  const [dropdown, setDropdown] = useState<{ panel: HeaderPanel; locationKey: string }>()
+  const branch = session.branches.find(item => item.id === session.selectedBranchId) ?? session.branches[0]
+  const openPanel = dropdown?.locationKey === key ? dropdown.panel : undefined
+  if (dropdown && dropdown.locationKey !== key) setDropdown(undefined)
+
+  useEffect(() => {
+    if (!openPanel) return
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Element && event.target.closest('[data-header-dropdown]')?.getAttribute('data-header-dropdown') !== openPanel) {
+        setDropdown(undefined)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [openPanel])
+
+  function controls(panel: HeaderPanel) {
+    return {
+      open: openPanel === panel,
+      onToggle: () => setDropdown(current => current?.panel === panel ? undefined : { panel, locationKey: key }),
+      onClose: () => setDropdown(current => current?.panel === panel ? undefined : current),
+    }
+  }
+
   return (
     <header className="admin-header">
       <button className="icon-button admin-menu-toggle" type="button"
         aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="admin-mobile-menu"
-        aria-expanded={menuOpen} onClick={onOpenMenu}>
+        aria-expanded={menuOpen} onClick={() => { setDropdown(undefined); onOpenMenu() }}>
         <Icon name="menu" />
       </button>
-      <div className="admin-restaurant">
-        <img
-          className="admin-mascot"
-          src={`${import.meta.env.BASE_URL}assets/agents/miku-principal.png`}
-          alt=""
-          width={1105}
-          height={1423}
-        />
-        <div className="admin-restaurant-name">
-          <strong>Restaurante Miku51</strong>
-          <p>Gestión Gastronómica</p>
-        </div>
-      </div>
+      {branch && <RestaurantSelector {...controls('restaurant')} branch={branch} branches={session.branches}
+        onSelect={id => session.selectBranch?.(id)} />}
       <div className="admin-header-decoration">
         <img
           src={`${import.meta.env.BASE_URL}assets/illustrations/andean-header.png`}
@@ -33,16 +57,8 @@ export function Header({ menuOpen, onOpenMenu }: {
         />
       </div>
       <div className="admin-account">
-        <span className="admin-notifications" aria-hidden="true">
-          <Icon name="bell" />
-        </span>
-        <div className="admin-profile">
-          <span className="admin-profile-icon"><Icon name="profile" /></span>
-          <div className="admin-profile-label">
-            <strong>Administrador</strong>
-            <p>Mi perfil</p>
-          </div>
-        </div>
+        <NotificationBell {...controls('notifications')} notifications={headerNotifications} />
+        <UserMenu {...controls('user')} session={session} />
       </div>
     </header>
   )

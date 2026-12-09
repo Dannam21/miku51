@@ -101,8 +101,7 @@ button.sidebar-link,
 }
 
 .sidebar-link svg,
-.icon-button svg,
-.admin-account svg {
+.icon-button svg {
   width: 1.5rem;
   height: 1.5rem;
   flex: none;
@@ -203,39 +202,11 @@ button.sidebar-link,
   background: #fdf6ee;
 }
 
-.admin-restaurant,
-.admin-account,
-.admin-profile {
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-}
-
-.admin-restaurant {
-  min-width: 0;
-  padding-block: .45rem;
-}
-
 .admin-mascot {
   flex: none;
   width: 2.65rem;
   height: 3.25rem;
   object-fit: contain;
-}
-
-.admin-restaurant-name {
-  min-width: 0;
-}
-
-.admin-header strong {
-  display: block;
-  color: var(--burgundy-deep);
-  line-height: 1.25;
-}
-
-.admin-header p {
-  color: #68463c;
-  font-size: .875rem;
 }
 
 .admin-header-decoration {
@@ -255,28 +226,6 @@ button.sidebar-link,
   height: auto;
   max-width: none;
   transform: translate(-50%, -50%);
-}
-
-.admin-account {
-  flex: none;
-  margin-inline-start: auto;
-  gap: clamp(.6rem, 1.45vw, 1.5rem);
-}
-
-.admin-notifications {
-  padding-inline-end: clamp(.6rem, 1.45vw, 1.5rem);
-  border-inline-end: 1px solid #eed8cb;
-  color: var(--burgundy-deep);
-}
-
-.admin-profile-icon {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: 50%;
-  background: var(--orange);
-  color: white;
 }
 
 .admin-content {
@@ -364,8 +313,7 @@ button.sidebar-link,
   }
 
   .admin-header-decoration,
-  .admin-corner-decoration,
-  .admin-profile-label {
+  .admin-corner-decoration {
     display: none;
   }
 
@@ -383,27 +331,12 @@ button.sidebar-link,
     width: 1.85rem;
     height: 2.4rem;
   }
-
-  .admin-header p {
-    font-size: .75rem;
-  }
-
-  .admin-header strong {
-    font-size: .9rem;
-  }
 }
 
 @media (height < 38rem) {
   .sidebar-illustration {
     flex-basis: 20dvh;
     min-height: 0;
-  }
-}
-
-@media (width < 23rem) {
-  .admin-mascot,
-  .admin-notifications {
-    display: none;
   }
 }
 
