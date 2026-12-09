@@ -180,7 +180,7 @@
 }
 
 .auth-text-button:hover { color: var(--auth-wine-deep); text-decoration-thickness: 2px; }
-.auth-recovery { justify-self: end; margin-block: -.4rem; font-size: .92rem; }
+.auth-recovery { display: inline-flex; align-items: center; justify-self: end; margin-block: -.4rem; font-size: .92rem; }
 .auth-primary {
   display: flex;
   align-items: center;

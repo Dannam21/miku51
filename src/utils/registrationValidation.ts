@@ -18,6 +18,23 @@ export const restaurantTypes = [
 export const otherRestaurantType = 'other'
 export const minimumPasswordLength = 8
 
+export function passwordRequirements(password: string, confirmation: string) {
+  return {
+    longEnough: Boolean(password.trim()) && password.length >= minimumPasswordLength,
+    matches: confirmation.length > 0 && password === confirmation,
+  }
+}
+
+export function validatePasswordFields(password: string, confirmation: string): Pick<RegistrationErrors, 'password' | 'confirmPassword'> {
+  const requirements = passwordRequirements(password, confirmation)
+  const errors: Pick<RegistrationErrors, 'password' | 'confirmPassword'> = {}
+  if (!password.trim()) errors.password = 'Ingresa una contraseña.'
+  else if (!requirements.longEnough) errors.password = `Usa al menos ${minimumPasswordLength} caracteres.`
+  if (!confirmation) errors.confirmPassword = 'Confirma tu contraseña.'
+  else if (!requirements.matches) errors.confirmPassword = 'Las contraseñas no coinciden.'
+  return errors
+}
+
 export type RegistrationField = keyof RegistrationData
 export type RegistrationErrors = Partial<Record<RegistrationField, string>>
 
@@ -52,10 +69,7 @@ export function validateRegistration(input: RegistrationData):
   else if (!isEmail(email)) errors.email = 'Ingresa un correo electrónico válido.'
   if (!phone) errors.phone = 'Ingresa tu teléfono.'
   else if (!/^(?:\+51)?\d{9}$/.test(phone)) errors.phone = 'Ingresa 9 dígitos, con o sin el prefijo +51.'
-  if (!input.password.trim()) errors.password = 'Ingresa una contraseña.'
-  else if (input.password.length < minimumPasswordLength) errors.password = 'Usa al menos 8 caracteres.'
-  if (!input.confirmPassword) errors.confirmPassword = 'Confirma tu contraseña.'
-  else if (input.confirmPassword !== input.password) errors.confirmPassword = 'Las contraseñas no coinciden.'
+  Object.assign(errors, validatePasswordFields(input.password, input.confirmPassword))
   if (!restaurantName) errors.restaurantName = 'Ingresa el nombre del restaurante.'
   if (!isOther && !restaurantTypes.some(type => type === input.restaurantType)) errors.restaurantType = 'Selecciona un tipo de restaurante.'
   if (isOther && !customType) errors.customType = 'Especifica el tipo de restaurante.'

@@ -3,6 +3,12 @@ export interface PasswordVerifier {
   digest: string
 }
 
+export function isPasswordVerifier(value: unknown): value is PasswordVerifier {
+  return typeof value === 'object' && value !== null &&
+    'salt' in value && typeof value.salt === 'string' && /^[0-9a-f]{32}$/.test(value.salt) &&
+    'digest' in value && typeof value.digest === 'string' && /^[0-9a-f]{64}$/.test(value.digest)
+}
+
 function toHex(bytes: Uint8Array) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
 }

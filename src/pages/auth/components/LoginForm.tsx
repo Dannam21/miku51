@@ -22,7 +22,6 @@ function loginError(error: unknown) {
 export function LoginForm({ login, focusEmail }: { login: AuthContextValue['login']; focusEmail: boolean }) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const inFlight = useRef(false)
   const emailInput = useRef<HTMLInputElement>(null)
@@ -36,8 +35,8 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
     passwordField.value = password
     setFieldErrors({})
     setError('')
-    setNotice('')
-    emailField.focus()
+    if (password) emailField.focus()
+    else passwordField.focus()
   }
 
   function clearError(field: Field) {
@@ -58,7 +57,6 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
     else if (!isEmail(email)) nextErrors.email = 'Ingresa un correo electrónico válido.'
     if (!password.trim()) nextErrors.password = 'Ingresa tu contraseña.'
 
-    setNotice('')
     setError('')
     setFieldErrors(nextErrors)
     if (nextErrors.email || nextErrors.password) {
@@ -95,8 +93,7 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
           {fieldErrors.email && <p className="auth-field-error" id="login-email-error" role="alert">{fieldErrors.email}</p>}
         </div>
         <PasswordInput error={fieldErrors.password} onInput={() => clearError('password')} />
-        <button className="auth-text-button auth-recovery" type="button"
-          onClick={() => setNotice('La recuperación de contraseña estará disponible próximamente.')}>¿Olvidaste tu contraseña?</button>
+        <Link className="auth-text-button auth-recovery" to="/forgot-password">¿Olvidaste tu contraseña?</Link>
         {error && <p className="auth-error" role="alert">{error}</p>}
         <button className="auth-primary" type="submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? <span className="auth-spinner" aria-hidden="true" /> : (
@@ -113,7 +110,6 @@ export function LoginForm({ login, focusEmail }: { login: AuthContextValue['logi
       <p className="auth-register">¿No tienes una cuenta?{' '}
         <Link className="auth-text-button" to="/register">Regístrate</Link>
       </p>
-      <div className="auth-notice" role="status">{notice}</div>
     </>
   )
 }

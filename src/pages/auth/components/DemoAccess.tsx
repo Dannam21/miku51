@@ -1,7 +1,22 @@
+import { useState } from 'react'
 import { demoPassword, demoUsers } from '../../../mocks/auth'
 import { userRoleLabels } from '../../../types/auth'
+import { readDemoVerifier } from '../../../utils/passwordRecoveryStorage'
 
 export function DemoAccess({ fillCredentials }: { fillCredentials: (email: string, password: string) => void }) {
+  const [notice, setNotice] = useState('')
+
+  function select(id: string, email: string) {
+    try {
+      const changed = Boolean(readDemoVerifier(id))
+      fillCredentials(email, changed ? '' : demoPassword)
+      setNotice(changed ? 'Usa la contraseña que elegiste al recuperar esta cuenta.' : '')
+    } catch {
+      fillCredentials(email, '')
+      setNotice('No pudimos leer las credenciales de demostración en este navegador.')
+    }
+  }
+
   return (
     <details className="auth-demo">
       <summary>
@@ -18,12 +33,13 @@ export function DemoAccess({ fillCredentials }: { fillCredentials: (email: strin
         <ul>
           {demoUsers.filter(user => user.status === 'Active').map(user => (
             <li key={user.id}>
-              <button type="button" onClick={() => fillCredentials(user.email, demoPassword)}>
+              <button type="button" onClick={() => select(user.id, user.email)}>
                 {userRoleLabels[user.role]}
               </button>
             </li>
           ))}
         </ul>
+        {notice && <p className="auth-field-hint" role="status">{notice}</p>}
       </div>
     </details>
   )

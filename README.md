@@ -93,7 +93,7 @@ El diseño utiliza el logo oficial de `public/assets/branding/logo-miku51.png` y
 Durante la restauración se muestra un estado de carga. Al autenticar o restaurar una sesión, la pantalla muestra el usuario, su rol y el restaurante. **Cerrar sesión** delega a `useAuth().logout()` y devuelve el foco al correo. El alcance actual admite los tres roles activos en la demostración, aunque el Issue original solo mencionaba al administrador. La sesión sigue siendo exclusivamente una simulación frontend.
 
 - **#3 y #7.** Al integrar el panel, sustituir la confirmación temporal de `LoginPage` por la navegación a la ruta real que defina el enrutamiento. Aplicar la autorización y la redirección de salida en el flujo protegido.
-- **#5.** La recuperación conserva un aviso temporal hasta que se implemente su flujo.
+- **#5.** El enlace **¿Olvidaste tu contraseña?** abre la recuperación simulada en `/forgot-password`.
 
 ## Registro de restaurante • Issue #4
 
@@ -106,4 +106,18 @@ Durante la restauración se muestra un estado de carga. Al autenticar o restaura
 
 El registro persiste en `miku51.auth.registrations.v1` y guarda al usuario, su restaurante y la sucursal en una sola escritura. El servicio verifica el correo antes de guardar y usa Web Locks para coordinar escrituras entre pestañas cuando el navegador admite esa API. Si el almacenamiento falla o los datos guardados están dañados, el formulario comunica el error y conserva los datos ingresados. El registro previo queda intacto. La clave `miku51.auth.session.v1` continúa guardando solo el identificador del usuario.
 
-Web Crypto deriva el verificador de la contraseña con PBKDF2-HMAC-SHA-256, 600 000 iteraciones y una sal aleatoria por cuenta. El navegador guarda la sal y el verificador. El flujo requiere un contexto seguro, como `localhost`, y las cuentas solo están disponibles en el almacenamiento de ese origen y perfil. Es una simulación frontend. Los datos locales se pueden modificar desde el navegador y una autenticación de producción requiere validación, autorización y sesiones en el servidor. Quedan pendientes la recuperación de contraseña, la conexión con el panel y las rutas protegidas.
+Web Crypto deriva el verificador de la contraseña con PBKDF2-HMAC-SHA-256, 600 000 iteraciones y una sal aleatoria por cuenta. El navegador guarda la sal y el verificador. El flujo requiere un contexto seguro, como `localhost`, y las cuentas solo están disponibles en el almacenamiento de ese origen y perfil. Es una simulación frontend. Los datos locales se pueden modificar desde el navegador y una autenticación de producción requiere validación, autorización y sesiones en el servidor. Quedan pendientes la conexión con el panel y las rutas protegidas.
+
+## Recuperación de contraseña • Issue #5
+
+`/forgot-password` reúne cuatro pasos en la misma ruta. El usuario solicita un código con su correo, verifica los seis dígitos, elige y confirma una nueva contraseña, y vuelve a Login desde la confirmación. Reutiliza `AuthLayout`, `PasswordInput`, la identidad andina y las reglas de contraseña de Register.
+
+`passwordRecoveryService` normaliza el correo y genera el código con Web Crypto. La respuesta pública es genérica. En desarrollo el panel **Código de demostración** permite leer el código para una cuenta activa. La simulación no envía correos. El build de producción muestra un aviso de indisponibilidad porque todavía no existe un canal de entrega.
+
+El desafío vive en memoria y caduca a los cinco minutos. El reenvío se habilita a los 60 segundos, genera un código distinto e invalida el anterior. Cada desafío permite hasta cinco intentos incorrectos. Después de verificar el código, la autorización dura cinco minutos y se consume al guardar la contraseña. Cambiar de correo o volver al inicio invalida el desafío. Una recarga reinicia el flujo con un aviso, ya que `sessionStorage` solo guarda una marca temporal sin el correo ni el código.
+
+El cambio deriva un nuevo verificador PBKDF2 con una sal nueva. Para cuentas registradas, actualiza únicamente el verificador guardado en `miku51.auth.registrations.v1`. Para cuentas de demostración activas, guarda el verificador por usuario en `miku51.auth.demo-passwords.v1` y conserva los datos originales. Las cuentas inactivas quedan excluidas. Una escritura fallida conserva las credenciales anteriores y permite reintentar mientras la autorización siga vigente. Cambiar la contraseña no abre una sesión automáticamente.
+
+Para restaurar únicamente las contraseñas ficticias originales, elimina la clave `miku51.auth.demo-passwords.v1` desde el almacenamiento local del origen en las herramientas del navegador. Las cuentas registradas y la clave de sesión se conservan.
+
+Los controles del navegador son parte de la simulación. La versión de producción requiere un servidor responsable de la identidad, la entrega de códigos, las expiraciones, los límites de intentos, las autorizaciones de un solo uso, la actualización de credenciales y la revocación de sesiones.

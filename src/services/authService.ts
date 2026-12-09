@@ -2,8 +2,10 @@ import { demoAdminId, demoPassword, demoRestaurant, demoUsers } from '../mocks/a
 import type { AuthSession, LoginCredentials, RegistrationData, RegistrationResult, Restaurant, RestaurantBranch, User } from '../types/auth'
 import { canStartDemo, clearUserId, disableDemo, readUserId, saveUserId } from '../utils/authStorage'
 import { createPasswordVerifier, verifyRegisteredPassword } from '../utils/registrationPassword'
+import { readDemoVerifier } from '../utils/passwordRecoveryStorage'
 import { readRegisteredAccounts, RegistrationStorageError, saveRegisteredAccount } from '../utils/registrationStorage'
 import { normalizeEmail, validateRegistration, type RegistrationErrors } from '../utils/registrationValidation'
+import { findAuthAccount } from './authAccounts'
 
 type AuthErrorCode = 'missing-fields' | 'invalid-credentials' | 'inactive-user' | 'invalid-session' | 'storage'
 
@@ -44,27 +46,23 @@ export const authService = {
     const normalizedEmail = normalizeEmail(email)
     if (!normalizedEmail || !password.trim()) throw new AuthError('missing-fields', 'Ingresa tu correo electrónico y contraseña.')
 
-    const user = demoUsers.find(user => user.email === normalizedEmail)
     const invalidCredentials = new AuthError('invalid-credentials', 'El correo electrónico o la contraseña son incorrectos.')
-    let session: AuthSession | null
-
-    if (user) {
-      if (password !== demoPassword) throw invalidCredentials
+    try {
+      const account = findAuthAccount(normalizedEmail)
+      if (!account) throw invalidCredentials
+      const { user } = account
+      const verifier = account.kind === 'demo' ? readDemoVerifier(user.id) : account.registration.verifier
+      const matches = verifier ? await verifyRegisteredPassword(password, verifier) : password === demoPassword
+      if (!matches) throw invalidCredentials
       if (user.status !== 'Active') throw new AuthError('inactive-user', 'Esta cuenta está inactiva.')
-      session = sessionFor(user, demoRestaurant)
-    } else {
-      try {
-        const account = readRegisteredAccounts().find(account => account.user.email === normalizedEmail)
-        if (!account || !await verifyRegisteredPassword(password, account.verifier)) throw invalidCredentials
-        session = sessionFor(account.user, account.restaurant)
-      } catch (error) {
-        if (error instanceof RegistrationStorageError) throw new AuthError('storage', error.message)
-        throw error
-      }
+      const session = sessionFor(user, account.kind === 'demo' ? demoRestaurant : account.registration.restaurant)
+      if (!session) throw new AuthError('invalid-session', 'No se pudo iniciar la sesión de este restaurante.')
+      saveUserId(session.user.id)
+      return session
+    } catch (error) {
+      if (error instanceof RegistrationStorageError) throw new AuthError('storage', error.message)
+      throw error
     }
-    if (!session) throw new AuthError('invalid-session', 'No se pudo iniciar la sesión de este restaurante.')
-    saveUserId(session.user.id)
-    return session
   },
 
   async register(registration: RegistrationData): Promise<RegistrationResult> {

@@ -1,5 +1,5 @@
 import type { RegistrationResult } from '../types/auth'
-import type { PasswordVerifier } from './registrationPassword'
+import { isPasswordVerifier, type PasswordVerifier } from './registrationPassword'
 import { isEmail, normalizeEmail } from './registrationValidation'
 
 const registryKey = 'miku51.auth.registrations.v1'
@@ -21,7 +21,7 @@ function isNonEmptyString(value: unknown): value is string {
 function isRegisteredAccount(value: unknown): value is RegisteredAccount {
   if (!isRecord(value)) return false
   const { user, restaurant, verifier } = value
-  if (!isRecord(user) || !isRecord(restaurant) || !isRecord(verifier)) return false
+  if (!isRecord(user) || !isRecord(restaurant) || !isPasswordVerifier(verifier)) return false
   const branches: unknown = restaurant.branches
   if (!Array.isArray(branches) || branches.length !== 1 || !isRecord(branches[0])) return false
   const [branch] = branches
@@ -33,9 +33,7 @@ function isRegisteredAccount(value: unknown): value is RegisteredAccount {
     isNonEmptyString(restaurant.name) && isNonEmptyString(restaurant.location) && isNonEmptyString(restaurant.type) &&
     (restaurant.ruc === undefined || (typeof restaurant.ruc === 'string' && /^\d{11}$/.test(restaurant.ruc))) &&
     isNonEmptyString(branch.id) && branch.id.startsWith('branch-') && branch.id === restaurant.mainBranchId && user.branchId === branch.id &&
-    isNonEmptyString(branch.name) && isNonEmptyString(branch.location) && isNonEmptyString(branch.label) &&
-    typeof verifier.salt === 'string' && /^[0-9a-f]{32}$/.test(verifier.salt) &&
-    typeof verifier.digest === 'string' && /^[0-9a-f]{64}$/.test(verifier.digest)
+    isNonEmptyString(branch.name) && isNonEmptyString(branch.location) && isNonEmptyString(branch.label)
 }
 
 export function readRegisteredAccounts(): RegisteredAccount[] {
@@ -60,18 +58,33 @@ export function readRegisteredAccounts(): RegisteredAccount[] {
   }
 }
 
-export async function saveRegisteredAccount(account: RegisteredAccount): Promise<boolean> {
+async function writeRegistry(update: (accounts: RegisteredAccount[]) => RegisteredAccount[] | null): Promise<boolean> {
   function save() {
-    const accounts = readRegisteredAccounts()
-    if (accounts.some(existing => existing.user.email === account.user.email)) return false
-    // A single write commits the administrator, restaurant and branch together.
-    localStorage.setItem(registryKey, JSON.stringify([...accounts, account]))
+    const next = update(readRegisteredAccounts())
+    if (!next) return false
+    localStorage.setItem(registryKey, JSON.stringify(next))
     return true
   }
-
   try {
     return navigator.locks ? await navigator.locks.request(registryKey, save) : save()
   } catch {
     throw new RegistrationStorageError('No pudimos guardar la cuenta en este navegador. Revisa el almacenamiento e inténtalo de nuevo.')
   }
+}
+
+export function saveRegisteredAccount(account: RegisteredAccount): Promise<boolean> {
+  return writeRegistry(accounts => {
+    if (accounts.some(existing => existing.user.email === account.user.email)) return null
+    return [...accounts, account]
+  })
+}
+
+export function replaceRegisteredVerifier(
+  userId: string, email: string, verifier: PasswordVerifier, canWrite: () => boolean,
+): Promise<boolean> {
+  return writeRegistry(accounts => {
+    const index = accounts.findIndex(({ user }) => user.id === userId && user.email === email && user.status === 'Active')
+    if (index < 0 || !canWrite()) return null
+    return accounts.map((account, position) => position === index ? { ...account, verifier } : account)
+  })
 }
