@@ -84,3 +84,14 @@ La aplicación permite navegar con una sesión vacía. Para activar explícitame
 ### Seguridad y migración
 
 El usuario guardado y las credenciales ficticias son datos de demostración modificables desde el navegador. Para producción, el backend debe verificar identidad y permisos, administrar una sesión segura y validar cada operación. La migración sustituirá el servicio simulado y su almacenamiento por el cliente de ese backend, manteniendo el contrato que consumen los componentes. El cierre detectado por esta simulación afecta a la instancia actual del proveedor. Otras pestañas reflejan el cambio al recargarse.
+
+## Inicio de sesión • Issue #1
+
+La pantalla pública está en `/login`. En esta rama independiente, `/` abre el Login. `LoginPage` consulta `useAuth()` en el proveedor existente. `LoginForm` valida el correo y la contraseña antes de invocar `await login({ email, password })`, controla el envío en curso y traduce los errores a mensajes en español. `PasswordInput` permite alternar la visibilidad de la contraseña. `AuthLayout` reúne el fondo, la tarjeta y el logo para reutilizarlos en las futuras pantallas de registro y recuperación.
+
+El diseño utiliza el logo oficial de `public/assets/branding/logo-miku51.png` y el fondo de `public/assets/auth/login-background.webp`. En desarrollo, el panel **Acceso de demostración** permite completar el formulario con las credenciales de los roles activos descritos arriba.
+
+Durante la restauración se muestra un estado de carga. Al autenticar o restaurar una sesión, la pantalla muestra el usuario, su rol y el restaurante. **Cerrar sesión** delega a `useAuth().logout()` y devuelve el foco al correo. El alcance actual admite los tres roles activos en la demostración, aunque el Issue original solo mencionaba al administrador. La sesión sigue siendo exclusivamente una simulación frontend.
+
+- **#3 y #7.** Al integrar el panel, sustituir la confirmación temporal de `LoginPage` por la navegación a la ruta real que defina el enrutamiento. Aplicar la autorización y la redirección de salida en el flujo protegido.
+- **#4 y #5.** Sustituir los botones con aviso temporal por enlaces cuando existan las rutas de registro y recuperación. Los nombres propuestos son `/register` y `/forgot-password`. El routing administrativo del Issue #7 todavía no define esas rutas.
