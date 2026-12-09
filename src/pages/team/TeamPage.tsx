@@ -3,8 +3,11 @@ import { Icon } from '../../layout/Icon'
 import { teamService } from '../../services/teamService'
 import { TeamMemberModal } from './TeamMemberModal'
 import { TeamTable } from './TeamTable'
-import { fold, roleLabels, type TeamDialog } from './types'
+import { fold, roleLabels, type Role, type TeamDialog } from './types'
 import './team.css'
+
+const roleTones = { Admin: 'wine', Waiter: 'gold', Kitchen: 'olive' } satisfies Record<Role, string>
+const roles = Object.keys(roleLabels) as Role[]
 
 export function TeamPage() {
   const [members, setMembers] = useState(teamService.list)
@@ -25,9 +28,9 @@ export function TeamPage() {
   const kpis = [
     { label: 'Total de miembros', value: members.length, icon: 'team', tone: 'wine' },
     { label: 'Miembros activos', value: active, icon: 'profile', tone: 'olive' },
-    { label: 'Administradores', value: members.filter(m => m.role === 'Admin').length, icon: 'settings', tone: 'gold' },
     { label: 'Miembros inactivos', value: members.length - active, icon: 'profile', tone: 'clay' },
   ] as const
+  const distribution = roles.map(role => ({ role, count: members.filter(member => member.role === role).length }))
   const query = fold(search)
   const digits = /^[+\d\s()-]+$/.test(query) ? query.replace(/\D/g, '') : ''
   const filtered = members.filter(m => (!role || m.role === role) && (!status || m.status === status) &&
@@ -51,14 +54,28 @@ export function TeamPage() {
       <button className="team-primary" ref={add} onClick={e => open({ action: 'create' }, e.currentTarget)}>
         <span aria-hidden="true">+</span> Agregar miembro</button></div>
     <dl className="team-kpis">{kpis.map(k => <div key={k.label} className={k.tone}>
-      <dt><span className="team-symbol"><Icon name={k.icon}/></span>{k.label}</dt><dd>{k.value}</dd></div>)}</dl>
+      <dt><span className="team-symbol"><Icon name={k.icon}/></span>{k.label}</dt><dd>{k.value}</dd></div>)}
+      <div className="team-role-summary">
+        <dt><span className="team-symbol gold"><Icon name="chart"/></span>Distribución por roles</dt>
+        <dd>
+          <div className="team-role-bar" aria-hidden="true">
+            {distribution.map(({ role, count }) => count > 0 && <span key={role} className={roleTones[role]} style={{ flexGrow: count }}/>)}
+          </div>
+          <dl className="team-role-counts">
+            {distribution.map(({ role, count }) => <div key={role}>
+              <dt><span aria-hidden="true" className={roleTones[role]}/>{roleLabels[role]}</dt><dd>{count}</dd>
+            </div>)}
+          </dl>
+        </dd>
+      </div>
+    </dl>
     <section className="team-directory" aria-labelledby="team-directory-title">
       <div className="team-directory-head"><h2 id="team-directory-title">Directorio de personal</h2>
         <span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}</span></div>
       <div className="team-filters">
         <label>Buscar<input type="search" placeholder="Nombre, correo o teléfono" value={search} onChange={e => { setSearch(e.target.value); setPage(0) }}/></label>
         <label>Rol<select value={role} onChange={e => { setRole(e.target.value); setPage(0) }}>
-          <option value="">Todos</option>{Object.entries(roleLabels).map(([k,v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <option value="">Todos</option>{roles.map(role => <option key={role} value={role}>{roleLabels[role]}</option>)}</select></label>
         <label>Estado<select value={status} onChange={e => { setStatus(e.target.value); setPage(0) }}>
           <option value="">Todos</option><option value="Active">Activos</option><option value="Inactive">Inactivos</option></select></label>
         <button disabled={!search && !role && !status} onClick={clear}>Limpiar filtros</button>
