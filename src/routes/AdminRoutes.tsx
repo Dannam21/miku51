@@ -12,6 +12,7 @@ import { paths, routePatterns } from './paths'
 
 const AdminModulePage = lazy(() => import('../pages/AdminModulePage'))
 const pages: Partial<Record<string, LazyExoticComponent<ComponentType>>> = {
+  [paths.team]: lazy(() => import('../pages/team/TeamPage').then(module => ({ default: module.TeamPage }))),
   [paths.reports]: lazy(() => import('../pages/reports/ReportsPage').then(module => ({ default: module.ReportsPage }))),
   [paths.costs]: lazy(() => import('../pages/costs/CostsPage')),
   [paths.sales]: lazy(() => import('../pages/sales/SalesPage')),
