@@ -1,6 +1,9 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthLoading } from './components/auth/AuthLoading'
+import { ProtectedRoute } from './components/auth/ProtectedRoute'
+import { AdminLayout } from './layout/AdminLayout'
+import { inventoryLinks, primaryLinks } from './layout/navigation'
 import { LoginPage } from './pages/auth/LoginPage'
 import { RegisterPage } from './pages/auth/RegisterPage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
@@ -13,7 +16,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage returnRoutes={returnRoutes} />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -22,6 +24,11 @@ function App() {
             <Suspense fallback={<AuthLoading />}><AuthPreviewPage route={route} /></Suspense>
           } />
         ))}
+        <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+          {[...primaryLinks, { path: '/inventario', label: 'Inventario' }, ...inventoryLinks].map(({ path, label }) => (
+            <Route key={path} path={path} element={<h1>{label}</h1>} />
+          ))}
+        </Route>
         <Route path="*" element={<main><h1>Página no encontrada</h1></main>} />
       </Routes>
     </BrowserRouter>
